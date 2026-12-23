@@ -1,0 +1,63 @@
+name: Falcyon scan
+description: Scan this repository with Falcyon for malware, install traps, leaked keys and known flaws, and fail below a score.
+author: Falcyon
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  min-score:
+    description: Fail the step when the score is below this (0 to 100).
+    required: false
+    default: "40"
+  api-key:
+    description: Optional Falcyon API key (fal_...), sent as a bearer token. Store it as a secret.
+    required: false
+    default: ""
+  base-url:
+    description: The Falcyon server.
+    required: false
+    default: https://falcyon.com
+  sarif-file:
+    description: Where to write the SARIF report, for github/codeql-action/upload-sarif.
+    required: false
+    default: falcyon.sarif
+  mode:
+    description: "remote: falcyon.com scans this public repository at the commit. checkout: the Falcyon CLI scans the checked-out code on the runner (private repositories too; run actions/checkout first)."
+    required: false
+    default: remote
+  cli-version:
+    description: The Falcyon CLI version that checkout mode runs, from npm.
+    required: false
+    default: 0.9.0
+
+outputs:
+  score:
+    description: The score, 0 to 100.
+    value: ${{ steps.scan.outputs.score }}
+  verdict:
+    description: clear, review, risky or dangerous.
+    value: ${{ steps.scan.outputs.verdict }}
+  report-url:
+    description: The report on falcyon.com.
+    value: ${{ steps.scan.outputs.report-url }}
+  sarif-file:
+    description: The SARIF file that was written.
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        FALCYON_REPO: ${{ github.repository }}
+        FALCYON_REF: ${{ github.sha }}
+        FALCYON_MIN_SCORE: ${{ inputs.min-score }}
+        FALCYON_API_KEY: ${{ inputs.api-key }}
+        FALCYON_BASE_URL: ${{ inputs.base-url }}
+        FALCYON_SARIF: ${{ inputs.sarif-file }}
+        FALCYON_MODE: ${{ inputs.mode }}
+        FALCYON_CLI_VERSION: ${{ inputs.cli-version }}
+      run: |
+        FALCYON_SUMMARY="$GITHUB_STEP_SUMMARY" FALCYON_OUTPUT="$GITHUB_OUTPUT" bash "$GITHUB_ACTION_PATH/scan.sh"
