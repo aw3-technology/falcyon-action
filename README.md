@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: falcyon
-        uses: aw3-technology/falcyon-action@<commit sha> # see "Where the action lives" below
+        uses: aw3-technology/falcyon-action@68a6ff1661a41982833c86f33f3c40b0a11cdd32 # v1.0.0
         with:
           min-score: 40
           # api-key: ${{ secrets.FALCYON_API_KEY }}  # optional
@@ -53,7 +53,7 @@ The repository's name (`github.repository`) and the commit (`github.sha`) to fal
 
 ## Where the action lives
 
-The action is the two files in this folder: `action.yml` and `scan.sh`. Until it is published from a public repository, copy both into `.github/actions/falcyon/` in your repository and use `uses: aw3-technology/falcyon-action@<commit sha>`, as above. Once published from `aw3-technology/falcyon-action`, use `uses: aw3-technology/falcyon-action@<commit sha>`, pinned to a full commit. How it's published is in OPERATIONS.md.
+The action is the two files in this folder, `action.yml` and `scan.sh`, published from the public repository [aw3-technology/falcyon-action](https://github.com/aw3-technology/falcyon-action). Use it pinned to a full commit, as above. How it's published is in OPERATIONS.md.
 
 `scan.sh` reads all its settings from environment variables (see the top of the file), so other CI systems can run the same script; `cli/README.md` has GitLab CI and CircleCI versions that use `curl` directly.
 
